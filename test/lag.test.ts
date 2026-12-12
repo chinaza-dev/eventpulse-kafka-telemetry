@@ -1,4 +1,4 @@
-import { classifyLag, computeLag, queueDepth, throughput, totalLag } from '../src/lag';
+import { classifyLag, computeLag, LagLevel, queueDepth, throughput, totalLag } from '../src/lag';
 
 describe('computeLag', () => {
   const topic = [
@@ -33,14 +33,15 @@ describe('computeLag', () => {
 
 describe('classifyLag', () => {
   const thresholds = { warn: 100, critical: 1000 };
-
-  it.each([
+  const cases: Array<[number, LagLevel]> = [
     [0, 'ok'],
     [99, 'ok'],
     [100, 'warn'],
     [999, 'warn'],
     [1000, 'critical'],
-  ])('total %i is %s', (total, level) => {
+  ];
+
+  it.each(cases)('total %i is %s', (total, level) => {
     expect(classifyLag(total, thresholds)).toBe(level);
   });
 
